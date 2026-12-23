@@ -57,6 +57,9 @@ public:
         if (fmt->duration > 0) dur = (double) fmt->duration / AV_TIME_BASE;
         else if (st->duration > 0) dur = (double) st->duration * timeBase;
         duration = dur;
+        srcWidth = codecCtx->width;
+        srcHeight = codecCtx->height;
+        fpsValue = 1.0 / frameDur;
 
         const int srcW = codecCtx->width, srcH = codecCtx->height;
         dstW = juce::jmin(srcW, 960);
@@ -79,6 +82,9 @@ public:
 
     bool isOpen() const { return opened.load(); }
     double getDuration() const { return duration.load(); }
+    int getWidth() const { return srcWidth.load(); }
+    int getHeight() const { return srcHeight.load(); }
+    double getFps() const { return fpsValue.load(); }
     void setTarget(double seconds) { target = seconds; notify(); }
 
     juce::Image getFrame() const
@@ -119,7 +125,7 @@ private:
 
     void step(double t)
     {
-        const bool covers = curPts > -1.0e8 && t >= curPts - 0.0005 && t < curPts + curDur;
+        const bool covers = curPts > -1.0e8 && t >= curPts - 0.004 && t < curPts + curDur;
         if (covers) return;
         if (eof && t >= curPts) return; // past the last frame: keep showing it
 
@@ -218,5 +224,7 @@ private:
 
     std::atomic<bool> opened { false };
     std::atomic<double> duration { 0.0 };
+    std::atomic<int> srcWidth { 0 }, srcHeight { 0 };
+    std::atomic<double> fpsValue { 30.0 };
     std::atomic<double> target { -1.0 };
 };

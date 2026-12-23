@@ -1,6 +1,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
+#include "TimelineView.h"
 
 class FLVideoEditor : public juce::AudioProcessorEditor,
                       public juce::FileDragAndDropTarget,
@@ -17,18 +18,36 @@ public:
 
 private:
     void timerCallback() override;
-    void load(const juce::File& f);
-    double currentVideoTime() const;
+    void importFiles(const juce::Array<juce::File>& files);
+    bool handleKey(const juce::KeyPress& k);
+    void doSplit();
+    void doDelete();
+    void doCopy();
+    void doPaste();
+    void doFreeze();
+    void doUndo();
+    void doRedo();
+    void startExport(const juce::File& audio, const juce::File& out);
+    bool havePlayhead();
     static bool isVideoFile(const juce::File& f);
 
     FLVideoProcessor& proc;
-    juce::TextButton openButton { "Open video..." };
-    juce::Slider startSlider, offsetSlider;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> startAttach, offsetAttach;
-    std::unique_ptr<juce::FileChooser> chooser;
+    TimelineView timelineView { proc };
 
-    juce::Rectangle<int> topArea, videoArea, barArea, label1, label2;
-    double tVideo = -1.0;
+    juce::TextButton importBtn { "Import" }, splitBtn { "Split" }, deleteBtn { "Delete" },
+                     copyBtn { "Copy" }, pasteBtn { "Paste" }, freezeBtn { "Freeze" },
+                     undoBtn { "Undo" }, redoBtn { "Redo" }, exportBtn { "Export" },
+                     zoomOutBtn { "-" }, zoomInBtn { "+" }, fitBtn { "Fit" };
+    juce::ToggleButton rippleBtn { "Ripple delete" };
+    juce::Slider offsetSlider;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> offsetAttach;
+    std::unique_ptr<juce::FileChooser> chooser, chooser2;
+    bool lastExportBusy = false;
+
+    juce::Rectangle<int> toolbarArea, statusArea, videoArea, labelArea;
+    double tPic = -1.0;       // time used to pick the picture (FL time + sync offset)
+    double clock = 0.0, lastTick = 0.0;
+    bool wasPlaying = false;
     juce::String message;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FLVideoEditor)

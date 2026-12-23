@@ -1,6 +1,10 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "VideoDecoder.h"
+#include "Timeline.h"
+#include "Exporter.h"
+#include <map>
+#include <memory>
 
 class FLVideoProcessor : public juce::AudioProcessor
 {
@@ -31,11 +35,13 @@ public:
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
-    bool loadVideo(const juce::File& f);
-    juce::File getVideoFile() const { return videoFile; }
+    bool importVideo(const juce::File& f, double atTime);
+    VideoDecoder* getDecoder(const juce::String& path);
+    double sourceDuration(const juce::String& path);
 
     juce::AudioProcessorValueTreeState apvts;
-    VideoDecoder decoder;
+    Exporter exporter;
+    TimelineModel timeline; // only touched from the message thread
 
     // Latest playhead info from FL Studio (written on the audio thread)
     std::atomic<double> hostSeconds { 0.0 };
@@ -45,7 +51,8 @@ public:
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
-    juce::File videoFile;
+    bool ensureDecoder(const juce::File& f);
+    std::map<juce::String, std::unique_ptr<VideoDecoder>> decoders;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FLVideoProcessor)
 };
