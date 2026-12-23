@@ -12,7 +12,7 @@ FetchContent_Declare(JUCE
 FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(FLVideoPanel
-    COMPANY_NAME "ChessAudio"
+    COMPANY_NAME "BUFFALO PILL"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
@@ -22,11 +22,11 @@ juce_add_plugin(FLVideoPanel
     PLUGIN_MANUFACTURER_CODE Chsa
     PLUGIN_CODE Flvd
     FORMATS VST3
-    PRODUCT_NAME "FL Video Panel")
+    PRODUCT_NAME "Fruity Editor")
 
 target_sources(FLVideoPanel PRIVATE
-    Source/PluginProcessor.cpp
-    Source/PluginEditor.cpp)
+    PluginProcessor.cpp
+    PluginEditor.cpp)
 
 target_compile_definitions(FLVideoPanel PUBLIC
     JUCE_WEB_BROWSER=0
