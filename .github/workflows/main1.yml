@@ -1,0 +1,41 @@
+name: Build VST3
+
+on:
+  push:
+  workflow_dispatch:
+
+env:
+  VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\vcpkg-cache
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make cache folder
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path vcpkg-cache | Out-Null
+
+      - name: Cache FFmpeg build
+        uses: actions/cache@v4
+        with:
+          path: vcpkg-cache
+          key: vcpkg-ffmpeg-static-md-v1
+
+      - name: Install FFmpeg (slow the first time)
+        shell: pwsh
+        run: '& "$env:VCPKG_INSTALLATION_ROOT/vcpkg.exe" install "ffmpeg[core,avcodec,avformat,swscale,swresample]:x64-windows-static-md" --recurse'
+
+      - name: Configure
+        shell: pwsh
+        run: cmake -B build "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static-md
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: FLVideoPanel-VST3
+          path: build/FLVideoPanel_artefacts/Release/VST3
